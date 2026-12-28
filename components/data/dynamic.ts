@@ -1,4 +1,5 @@
 import { sanityClient } from "lib/sanity.client";
+import { getSessionClient } from "lib/sanity.session";
 import { componentsQuery } from "pages/api/query";
 import { dynamicComponents } from "components/common";
 import {
@@ -92,8 +93,14 @@ const variantsMap = {
 };
 
 export async function dynamicComponentsData({ type, fields, isEcommerce }) {
+  // In Studio, read as the signed-in editor so private datasets work too.
+  // Public pages load this file as well: visitors have no session to look up.
+  const isStudio =
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/studio");
+  const sessionClient = isStudio ? await getSessionClient() : null;
   const schemaData =
-    (await sanityClient.fetch(componentsQuery, {
+    (await (sessionClient ?? sanityClient).fetch(componentsQuery, {
       schema: type,
     })) || [];
 

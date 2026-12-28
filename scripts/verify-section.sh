@@ -37,9 +37,11 @@ set -a
 . ./.env.local 2>/dev/null
 . ./.env.development 2>/dev/null
 set +a
+# Older projects may still use the legacy NEXT_PUBLIC_ name
+export SANITY_API_READ_TOKEN="${SANITY_API_READ_TOKEN:-${NEXT_PUBLIC_SANITY_API_READ_TOKEN:-}}"
 : "${NEXT_PUBLIC_SANITY_PROJECT_ID:?missing NEXT_PUBLIC_SANITY_PROJECT_ID}"
 : "${NEXT_PUBLIC_SANITY_DATASET:?missing NEXT_PUBLIC_SANITY_DATASET}"
-: "${NEXT_PUBLIC_SANITY_API_READ_TOKEN:?missing NEXT_PUBLIC_SANITY_API_READ_TOKEN}"
+: "${SANITY_API_READ_TOKEN:?missing SANITY_API_READ_TOKEN}"
 
 API="https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET"
 FAILS=0
@@ -47,7 +49,7 @@ pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1"; FAILS=$((FAILS + 1)); }
 
 groq() { # groq '<query>' -> raw JSON result on stdout
-  curl -s -G "$API" -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  curl -s -G "$API" -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
     --data-urlencode "query=$1" | python3 -c 'import sys,json; json.dump(json.load(sys.stdin).get("result"), sys.stdout)'
 }
 
@@ -149,7 +151,7 @@ refs = [r.strip('"') for r in refs]
 foreign = sorted(set(u for u in re.findall(r'https://cdn\.sanity\.io/(?:images|files)/([a-z0-9]+)/', raw) if u != pid))
 bad = 0
 if refs:
-    ds, tok = os.environ['NEXT_PUBLIC_SANITY_DATASET'], os.environ['NEXT_PUBLIC_SANITY_API_READ_TOKEN']
+    ds, tok = os.environ['NEXT_PUBLIC_SANITY_DATASET'], os.environ['SANITY_API_READ_TOKEN']
     q = urllib.parse.urlencode({'query': '*[_type=="sanity.imageAsset" && _id in [%s]]._id' % ','.join(f'"{r}"' for r in refs)})
     req = urllib.request.Request(f"https://{pid}.api.sanity.io/v2022-03-13/data/query/{ds}?{q}",
                                  headers={'Authorization': f'Bearer {tok}'})

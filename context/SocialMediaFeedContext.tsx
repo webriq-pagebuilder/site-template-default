@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { SANITY_PROJECT_ID, SOCIAL_ACCOUNTS_API_URL } from "studio/config";
 import { SocialProfileFeed, Socials } from "types";
-import { sanityClient } from "lib/sanity.client";
+import { fetchSiteData } from "lib/site-data";
 
 interface SocialMediaFeedContextProps {
   accountId: string;
@@ -50,13 +50,7 @@ export function SocialMediaFeedContextProvider({
   const fetchUserProfileAndMedia = useCallback(
     async (direction?: string) => {
       try {
-        const getProfileData = await sanityClient.fetch(
-          `*[_type == 'socialAccounts'][0].accounts`
-        );
-        const profile =
-          getProfileData?.length !== 0
-            ? getProfileData?.find((user) => user?.userId === accountId)
-            : {};
+        const profile = await fetchSiteData("socialAccount", { id: accountId });
 
         const cursor =
           direction === "next"

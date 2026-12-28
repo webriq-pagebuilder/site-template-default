@@ -3,8 +3,9 @@ import type { AppProps } from "next/app";
 import { NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO } from "studio/config";
 import { useRouter } from "next/router";
 import { setProjectTheme } from "utils/theme";
-import { getClient } from "lib/sanity.client";
-import { getGlobalCookies } from "./api/query";
+import { sanityClient } from "lib/sanity.client";
+import { useDraftUpdates } from "lib/sanity.preview";
+import { fetchSiteData } from "lib/site-data";
 import { defaultThemeConfig } from "components/theme-settings/defaultThemeConfig";
 import { StackShiftUIProvider } from "@stackshift-ui/system";
 import { Image, Link } from "components/ui";
@@ -17,6 +18,7 @@ import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "../styles/globals.css";
 
 const Cookies = Components.cookies;
+const THEME_QUERY = "*[_type == 'themeSettings']";
 
 function App({ Component, pageProps }: AppProps) {
   const { seo = [], seoSchema = {}, preview, theme } = pageProps;
@@ -33,7 +35,6 @@ function App({ Component, pageProps }: AppProps) {
   ];
 
   const router = useRouter();
-  const client = getClient(preview);
 
   // patch: cleanup `secret=<secret>&slug=<slug>` when on preview mode as this causes ECWID to refresh indefinitely
   useEffect(() => {
@@ -76,55 +77,43 @@ function App({ Component, pageProps }: AppProps) {
     }, [script_status]);
   }
 
+  const loadTheme = (version?: string) =>
+    fetchSiteData("theme", { preview, ...(version && { v: version }) })
+      .then(setThemeConfig)
+      .catch((error) => console.error(error));
+
   // get current theme settings
   useEffect(() => {
-    const query = preview
-      ? "*[_type=='themeSettings'][0]"
-      : "*[_type=='themeSettings' && !(_id in path('drafts.**'))][0]";
+    loadTheme();
 
-    // get initial theme settings
-    client.fetch(
-      `${query}{
-        ...,
-        themes[] {
-          ...,
-          colors {
-            light {
-              background,
-              primary,
-              secondary,
-            },
-            dark {
-              background,
-              primary,
-              secondary,
-            }
-          }
-        }
-      }`
-    )
-    .then((initialConfig) => {
-      const currentTheme = initialConfig;
-      setThemeConfig(currentTheme);
-    });
+    if (preview) return;
 
-    // listen to real-time updates to theme settings
-    const subscription = client.listen(query).subscribe((config) => {
-      if (config) {
-        const theme = config?.result;
-        setThemeConfig(theme);
-      }
-    });
+    // Pick up published theme changes without a reload (public datasets only)
+    const subscription = sanityClient
+      .listen(THEME_QUERY, {}, { includeResult: false, visibility: "query" })
+      .subscribe({
+        // A new version skips the cached response from before this change
+        next: (event) => {
+          if (event.type === "mutation") loadTheme(event.transactionId);
+        },
+        error: () => {},
+      });
 
     return () => {
       subscription.unsubscribe();
     };
   }, [preview]);
 
+  useDraftUpdates({
+    enabled: !!preview,
+    query: THEME_QUERY,
+    onChange: () => loadTheme(),
+  });
+
   // fetch cookies component
   useEffect(() => {
     try {
-      client.fetch(getGlobalCookies).then((cookies) => {
+      fetchSiteData("cookies", { preview }).then((cookies) => {
         if (cookies) {
           if (!cookiesExcludedRoutes?.includes(router?.route)) {
             // Set cookies at the top level of data

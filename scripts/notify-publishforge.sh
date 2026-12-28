@@ -62,7 +62,8 @@ if [ -z "$DOC_ID" ]; then
   # Resolve the PUBLISHED doc (drafts excluded — PF ignores drafts as not-found).
   # Read token optional: the dataset is publicly readable; send auth only if present.
   AUTH=()
-  [ -n "${NEXT_PUBLIC_SANITY_API_READ_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN")
+  READ_TOKEN="${SANITY_API_READ_TOKEN:-${NEXT_PUBLIC_SANITY_API_READ_TOKEN:-}}"
+  [ -n "$READ_TOKEN" ] && AUTH=(-H "Authorization: Bearer $READ_TOKEN")
   RESP="$(curl -sG "https://$PROJECT.api.sanity.io/v2022-03-13/data/query/$DATASET" \
     "${AUTH[@]}" \
     --data-urlencode 'query=*[slug.current == $slug && _type in ["page","post"] && !(_id in path("drafts.**"))][0]{_id,_type}' \

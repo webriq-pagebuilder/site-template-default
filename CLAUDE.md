@@ -62,13 +62,14 @@ whichever exists). CI: from environment / GitHub secrets.
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`                                                          | project (defaults to shared demo `9itgab5x` — **never write to it**) |
 | `NEXT_PUBLIC_SANITY_DATASET`                                                             | dataset (e.g. `production`)                                          |
-| `NEXT_PUBLIC_SANITY_API_READ_TOKEN`                                                      | reads                                                                |
-| **`NEXT_PUBLIC_SANITY_API_WRITE_TOKEN`** (canonical) / `SANITY_API_WRITE_TOKEN` (legacy) | writes (migration)                                                   |
+| `SANITY_API_READ_TOKEN`                                                                  | reads                                                                |
+| **`SANITY_API_WRITE_TOKEN`** (canonical) / `NEXT_PUBLIC_SANITY_API_WRITE_TOKEN` (legacy) | writes (migration)                                                   |
 
-**Write-token name — the #1 migration blocker.** New StackShift projects provision the write token as
-**`NEXT_PUBLIC_SANITY_API_WRITE_TOKEN`**; some older repos (this one included, historically) use
-`SANITY_API_WRITE_TOKEN`. Migration scripts / curls MUST resolve **NEXT_PUBLIC first, then the legacy name**:
-`WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"`. Referencing only one name
+**Write-token name — the #1 migration blocker.** The write token is **`SANITY_API_WRITE_TOKEN`**. Projects
+created before the December 2026 token fix may still have it as `NEXT_PUBLIC_SANITY_API_WRITE_TOKEN`; rename it
+there, because Next.js publishes `NEXT_PUBLIC_*` values in the site's JavaScript. Never give an API token a
+`NEXT_PUBLIC_` name. Migration scripts / curls MUST resolve **the server-only name first, then the legacy name**:
+`WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"`. Referencing only one name
 401s on the other kind of project and forces a second prompt.
 
 ## 4. Styling & branding
@@ -212,7 +213,7 @@ field _values_ on the section docs it references is the ONE allowed in-place wri
   `variants.<field>.image.asset._ref` — do not delete the old asset.
 
 ```bash
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
 curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
   --data '{"mutations":[{"patch":{"id":"<sectionDocId>","set":{"variants.title":"New heading"}}}]}'
@@ -250,7 +251,7 @@ swap. A structural component change to a live page IS a page change and goes thr
    values. The marker MUST go in **`title`** (that is what Studio's document list shows) as well as the slug.
    Replace `<today>` with the current date `YYYY-MM-DD`; replace `home` with the actual public slug:
    ```bash
-   WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+   WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
    curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
      -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
      --data '{"mutations":[

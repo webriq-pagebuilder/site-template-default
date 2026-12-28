@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { groq } from "next-sanity";
 import { PreviewSuspense } from "next-sanity/preview";
 import { sanityClient, getClient } from "lib/sanity.client";
-import { usePreview } from "lib/sanity.preview";
+import { usePreviewRefresh } from "lib/sanity.preview";
 import { collectionsQuery, globalSEOQuery } from "pages/api/query";
 import PageNotFound from "pages/404";
 import { filterDataToSingleItem } from "components/list";
@@ -25,7 +25,6 @@ import {
 interface CollectionPageBySlugProps {
   data: Data;
   preview: boolean;
-  token: string;
   source: string;
   seo?: SeoTags[];
 }
@@ -47,13 +46,11 @@ export interface CollectionData extends CommonPageData {
 interface DocumentWithPreviewProps {
   data: Data;
   slug: string | string[];
-  token: string;
 }
 
 function CollectionPageBySlug({
   data,
   preview,
-  token,
   source,
 }: CollectionPageBySlugProps) {
   const router = useRouter();
@@ -73,7 +70,7 @@ function CollectionPageBySlug({
           <PreviewBanner />
           <PreviewSuspense fallback="Loading...">
             <InlineEditorContextProvider showInlineEditor={showInlineEditor}>
-              <DocumentWithPreview {...{ data, token: token || null, slug }} />
+              <DocumentWithPreview {...{ data, slug }} />
             </InlineEditorContextProvider>
           </PreviewSuspense>
         </>
@@ -109,7 +106,6 @@ function Document({ data }: { data: Data }) {
  *
  * @param data Data from getStaticProps based on current slug value
  * @param slug Slug value from getStaticProps
- * @param token Token value supplied via `/api/preview` route
  * @param source Source value supplied via `/api/preview` route
  *
  * @returns Document with preview data
@@ -117,12 +113,10 @@ function Document({ data }: { data: Data }) {
 function DocumentWithPreview({
   data,
   slug,
-  token = null,
 }: DocumentWithPreviewProps) {
-  // Current drafts data in Sanity
-  const previewDataEventSource = usePreview(token, collectionsQuery, { slug });
-  const previewData: CollectionData =
-    previewDataEventSource?.[0] || previewDataEventSource; // Latest preview data in Sanity
+  usePreviewRefresh();
+
+  const previewData: CollectionData = data?.collectionData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -147,10 +141,7 @@ export async function getStaticProps({
   preview = false,
   previewData = {},
 }: any): Promise<{ props: CollectionPageBySlugProps; revalidate: number }> {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+  const client = getClient(preview);
 
   const [collections, globalSEO] = await Promise.all([
     client.fetch(collectionsQuery, {
@@ -183,7 +174,6 @@ export async function getStaticProps({
   return {
     props: {
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData.source) || "",
       data,
       seo,

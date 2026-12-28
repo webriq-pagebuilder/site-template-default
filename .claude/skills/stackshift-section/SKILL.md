@@ -288,9 +288,9 @@ inventory order; any transposition is a FAIL.
 ```bash
 # creds already in env (CI) or source whichever env file exists:
 #   set -a; . ./.env.local 2>/dev/null; . ./.env.development 2>/dev/null; set +a
-# Write-token name differs by project — resolve NEXT_PUBLIC first (new projects), then legacy:
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
-[ -z "$WRITE_TOKEN" ] && echo "FAIL: no write token (set NEXT_PUBLIC_SANITY_API_WRITE_TOKEN)" && exit 1
+# Write-token name differs by project — resolve SANITY_API_WRITE_TOKEN first, then the legacy NEXT_PUBLIC name:
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
+[ -z "$WRITE_TOKEN" ] && echo "FAIL: no write token (set SANITY_API_WRITE_TOKEN)" && exit 1
 curl -s -X POST \
   "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
@@ -411,7 +411,7 @@ the actual file type — check with `file --mime-type img_N.png`: `image/png` | 
 | `image/webp`):
 
 ```bash
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
 ASSET_ID=$(curl -s -X POST \
   "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/assets/images/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: image/png" --data-binary @img_N.png \
@@ -701,7 +701,7 @@ grep -iE "Module not found|Cannot find module|Failed to compile" dev.log \
 
 ```bash
 curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET" \
-  -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
   --data-urlencode 'query=*[_type=="page" && slug.current=="home"][0]{ "s": sections[]->{_type,variant,"title":variants.title} }'
 # PASS = result.s contains your section with _type "<name>" and the expected title.
 ```
@@ -770,7 +770,7 @@ actually holds the displayed copy:
 
 ```bash
 curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET" \
-  -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
   --data-urlencode 'query=*[_id=="<sectionDocId>"][0].variants'
 # PASS = the doc holds the real copy for EVERY field the section renders (headings, body, list items, cards,
 # stats, labels, links) — not just a light seed. Opening the doc in /studio shows POPULATED, editable fields.
@@ -785,7 +785,7 @@ per-card image fields exactly as often:
 ```bash
 # 1) Extract EVERY image ref stored anywhere in the section doc (any field, any nesting):
 curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET" \
-  -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
   --data-urlencode 'query=*[_id=="<sectionDocId>"][0]' \
   | grep -o '"_ref":"image-[^"]*"' | sort -u
 # PASS gate 1 = the ref count equals the "Migrate? = yes" row count for this section in the A0 inventory.
@@ -793,7 +793,7 @@ curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/dat
 
 # 2) Every ref must resolve to an asset in THIS dataset (a foreign-project ref returns null here):
 curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET" \
-  -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
   --data-urlencode 'query=*[_type=="sanity.imageAsset" && _id in ["<ref1>","<ref2>"]]{_id,url}'
 # PASS gate 2 = every ref from step 1 comes back with a non-null cdn.sanity.io/$NEXT_PUBLIC_SANITY_PROJECT_ID/… URL.
 # FAIL = missing ref (upload was skipped/rejected) or URL under another projectId → re-run Phase 2 Steps A1–A2.
@@ -911,7 +911,7 @@ Change only values of fields that ALREADY exist. Use `patch`→`set`, never `cre
 `set` the `image.asset._ref` — never delete the old asset.
 
 ```bash
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
 curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
   --data '{"mutations":[{"patch":{"id":"<sectionDocId>","set":{"variants.title":"New heading","variants.description":"New body"}}}]}'
@@ -934,7 +934,7 @@ page is read-only throughout.
    of the _live_ page only.)
 
 ```bash
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
 curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
   --data '{"mutations":[
@@ -951,7 +951,7 @@ curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-1
    Replace `<today>` with the current date `YYYY-MM-DD`; replace `home` with the actual public slug:
 
 ```bash
-WRITE_TOKEN="${NEXT_PUBLIC_SANITY_API_WRITE_TOKEN:-$SANITY_API_WRITE_TOKEN}"
+WRITE_TOKEN="${SANITY_API_WRITE_TOKEN:-$NEXT_PUBLIC_SANITY_API_WRITE_TOKEN}"
 curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/mutate/$NEXT_PUBLIC_SANITY_DATASET" \
   -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: application/json" \
   --data '{"mutations":[
@@ -966,7 +966,7 @@ curl -s -X POST "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-1
 
 ```bash
 curl -s -G "https://$NEXT_PUBLIC_SANITY_PROJECT_ID.api.sanity.io/v2022-03-13/data/query/$NEXT_PUBLIC_SANITY_DATASET" \
-  -H "Authorization: Bearer $NEXT_PUBLIC_SANITY_API_READ_TOKEN" \
+  -H "Authorization: Bearer $SANITY_API_READ_TOKEN" \
   --data-urlencode 'query=*[references("<oldPageId>")]{_id,_type}'
 # For each hit, patch the specific _ref path from <oldPageId> to <newPageId>. Zero hits = nothing to do.
 ```
