@@ -125,7 +125,7 @@
     "@webriq-pagebuilder/sanity-plugin-webriq-components": "^6.2.0",
     "@webriq-pagebuilder/sanity-plugin-webriq-forms": "^6.2.0",
     "@webriq-pagebuilder/sanity-plugin-webriq-payments": "^6.2.0",
-    "@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing": "link:.yalc/@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing",
+    "@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing": "^6.2.0",
     "axios": "^1.3.6",
     "braille": "^1.1.0",
     "classnames": "^2.5.1",
