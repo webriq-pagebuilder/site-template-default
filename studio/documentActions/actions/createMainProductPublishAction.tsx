@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { useState, useEffect } from "react";
 import { useToast } from "@sanity/ui";
 import { useClient, useDocumentOperation, useValidationStatus } from "sanity";

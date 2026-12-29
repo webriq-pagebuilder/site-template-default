@@ -3,10 +3,7 @@ import { SitemapStream, streamToPromise } from "sitemap";
 import { IncomingMessage, ServerResponse } from "http";
 import { groq } from "next-sanity";
 import { sanityClient } from "lib/sanity.client";
-import {
-  NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO,
-  NEXT_PUBLIC_SITE_URL,
-} from "studio/config";
+import { NEXT_PUBLIC_SITE_URL } from "studio/config";
 
 export default async function generateSitemap(
   req: IncomingMessage,
@@ -15,19 +12,7 @@ export default async function generateSitemap(
   res.setHeader("Content-Type", "text/xml");
 
   // update with pages to include when generating the sitemap
-  let mainPages: string[] = ["page", "post"];
-
-  const ecommercePages = [
-    "mainCollection",
-    "mainProduct",
-    "cartPage",
-    "searchPage",
-    "wishlistPage",
-  ];
-
-  if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO === "true") {
-    mainPages = [...mainPages, ...ecommercePages];
-  }
+  const mainPages: string[] = ["page", "post"];
 
   try {
     const pages = await sanityClient.fetch(
@@ -60,7 +45,7 @@ export default async function generateSitemap(
     for (const page of pages) {
       if (page.slug && page.publishedAt) {
         smStream.write({
-          url: pageUrl({ slug: page.slug, type: page._type }),
+          url: pageUrl(page.slug),
           lastmod: page.publishedAt,
           changefreq: "daily",
           priority: 0.7,
@@ -123,22 +108,10 @@ async function writeAgentProductUrls(smStream: SitemapStream) {
   }
 }
 
-function pageUrl({ slug, type }: { slug: string; type: string }) {
-  if (type === "mainProduct") {
-    return `${NEXT_PUBLIC_SITE_URL}/products/${slug}`;
-  } else if (type === "mainCollection") {
-    return `${NEXT_PUBLIC_SITE_URL}/collections/${slug}`;
-  } else if (type === "cartPage") {
-    return `${NEXT_PUBLIC_SITE_URL}/cart`;
-  } else if (type === "wishlistPage") {
-    return `${NEXT_PUBLIC_SITE_URL}/wishlist`;
-  } else if (type === "searchPage") {
-    return `${NEXT_PUBLIC_SITE_URL}/search`;
-  } else {
-    if (slug === "home") {
-      return NEXT_PUBLIC_SITE_URL;
-    }
-
-    return `${NEXT_PUBLIC_SITE_URL}/${slug}`;
+function pageUrl(slug: string) {
+  if (slug === "home") {
+    return NEXT_PUBLIC_SITE_URL;
   }
+
+  return `${NEXT_PUBLIC_SITE_URL}/${slug}`;
 }

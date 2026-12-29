@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { MdFormatColorFill } from "react-icons/md";
 import { NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO } from "studio/config";

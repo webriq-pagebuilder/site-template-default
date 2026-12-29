@@ -1,10 +1,13 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { useContext } from "react";
 import { Components } from "components/list";
 import { InlineEditorContext } from "context/InlineEditorContext";
 import InlineEditor from "components/InlineEditor";
 import { EcwidContextProvider } from "context/EcwidContext";
 
-import { CartData } from "pages/cart";
+import { CartData } from "legacy/pages/cart";
 
 interface CartSectionsProps {
   data: CartData;

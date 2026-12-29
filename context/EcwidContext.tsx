@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { createContext, useContext, useEffect, useState, useMemo } from "react";
 import { ToastContainer, toast } from "react-toast";
 import { fetchSiteData } from "lib/site-data";

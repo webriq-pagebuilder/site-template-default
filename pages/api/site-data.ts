@@ -7,9 +7,7 @@ import { getGlobalCookies } from "./query";
 // shown on the site: never accept a query or a document type from the request.
 const queries = {
   theme: groq`*[_type == "themeSettings"][0]`,
-  themes: groq`*[_type == "themeSettings"]`,
   cookies: getGlobalCookies,
-  products: groq`*[_type == "mainProduct" && ecwidProductId in $ids]`,
   socialAccount: groq`*[_type == "socialAccounts"][0].accounts[userId == $id][0]{
     userId,
     userName,
@@ -27,7 +25,7 @@ export default async function handler(
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { type, id = "", ids = "" } = req.query;
+  const { type, id = "" } = req.query;
 
   if (typeof type !== "string" || !Object.hasOwn(queries, type)) {
     return res.status(400).json({ error: "Unknown type" });
@@ -35,22 +33,10 @@ export default async function handler(
 
   // Set by Next.js from the signed cookie that /api/preview issues
   const preview = !!req.preview;
-  let client = getClient(preview);
-
-  // The theme editor compares the draft with the published document
-  if (preview && type === "themes") {
-    client = client.withConfig({ perspective: "raw" });
-  }
+  const client = getClient(preview);
 
   try {
-    const data = await client.fetch(queries[type], {
-      id: String(id),
-      // Match the Ecwid ID whether it is stored as a string or a number
-      ids: String(ids)
-        .split(",")
-        .filter(Boolean)
-        .flatMap((value) => [value, Number(value)]),
-    });
+    const data = await client.fetch(queries[type], { id: String(id) });
 
     res.setHeader(
       "Cache-Control",

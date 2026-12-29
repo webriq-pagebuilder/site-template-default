@@ -1,3 +1,5 @@
+// "themes" and "products" were only for the retired theme editor and store.
+// `/api/site-data` no longer answers them. See legacy/README.md
 type SiteDataType = "theme" | "themes" | "cookies" | "products" | "socialAccount";
 
 /**

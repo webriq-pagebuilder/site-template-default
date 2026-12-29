@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 // this will return the response from the Ecwid store events web hook
 import { baseUrl, requestHeaders, secret, siteUrl } from "utils/ecwid/config";
 import { sanityClient } from "lib/sanity.client";

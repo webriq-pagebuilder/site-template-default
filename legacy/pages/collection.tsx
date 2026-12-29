@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 /** This component displays content for the COLLECTIONS page */
 
 import React, { useEffect } from "react";

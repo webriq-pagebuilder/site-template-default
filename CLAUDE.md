@@ -25,7 +25,7 @@ of truth; **never bump package versions.**
 
 **Schema ≠ render (where each lives).** The render path above is **schema-independent** — it needs only
 the content doc + `Components[_type]`, never the Sanity schema. The schema (section types +
-`pages.ts`/`themePage.ts` `of:[]`) governs **Studio editing/validation only**, and it is compiled into the
+`pages.ts` `of:[]`) governs **Studio editing/validation only**, and it is compiled into the
 **`next build`** (Studio is embedded — there is **no separate `sanity deploy`/`studioHost`**). So **content
 is dataset-global; schema is per-app-build.** Consequence: a section can render live on a deployed URL while
 a Studio whose build predates the schema rejects it on edit (_"schema does not declare items of type X"_) →
@@ -40,7 +40,7 @@ A section has ONE **camelCase name** (`featureHighlight`) + ONE **snake_case fol
 | ---------------------------------------------------------------------------- | -------------- |
 | `components/list.tsx` → `Components` key                                     | camelCase name |
 | `schemas/custom/.../sections/<folder>/<name>.ts` → `rootSchema("<name>", …)` | camelCase name |
-| `schemas/documents/pages.ts` **and** `themePage.ts` → `to:[{type:"<name>"}]` | camelCase name |
+| `schemas/documents/pages.ts` → `to:[{type:"<name>"}]` | camelCase name |
 | Sanity content → section doc `_type` + page `sections[]._type`               | camelCase name |
 
 Mismatch = silent non-render. Only built-in aliases (`components/page/index.tsx#getSectionType`):
@@ -143,12 +143,13 @@ before calling a styled section done.
 - **Structure first, styling last** — lock schema + content, build a bare component, then style as a separate phase (§4 tokens). Styling gets its OWN gate: visually verify the rendered section against the mockup (§4 design fidelity), not just token-compliance — headless agents reliably pass `tsc`/`data-testid` while drifting on color, border-radius, emphasis style, and weight.
 - **Everything is editable — Sanity is the content source of truth (the whole point of StackShift).** Every visible string, paragraph, list item, card field, stat, label, and link in the mockup must be authored INTO the section doc's `variants` as a _populated_ field and rendered FROM `data.variants.*`, so an editor can change anything in Studio. Component default copy is a fallback for **empty data only** (standalone render) — NEVER the means by which the live page shows its real content. **A section that renders full copy on the site while its Studio fields sit empty is a defect** (content baked in code), not "done": push the FULL copy in Phase 2 and confirm it in Phase 5 (skill V6), don't ship a light seed. And don't trap editable copy in a fixed render slot — prose interleaved with widgets in one `body`/`children` slot can't be a Studio field; give each editable block its own field rendered independently.
 - **Images are content too — upload them in the SAME migration, not a follow-up.** Every image the mockup shows (heroes, logos, cards, avatars, backgrounds) MUST be uploaded into THIS project's dataset during Phase 2 and referenced by the returned asset id — a hardcoded `<img src>`, a foreign-project `cdn.sanity.io/<otherId>/…` URL, or an empty image field is a defect, exactly like baked copy. **Verified working flow** (skill Phase 2): POST the file to the `assets/images/<dataset>` endpoint → get back `"_id":"image-<hash>-<w>x<h>-<ext>"` → store it as `mainImage.image.asset._ref` (shape `{"image":{"_type":"image","asset":{"_type":"reference","_ref":"<assetId>"}},"alt":"…"}`); the GROQ `mainImage` projection dereferences it in-dataset to a CDN URL. `alt` is **not** schema-required (migration succeeds without it) but ALWAYS populate it — it's the accessibility text and the Studio preview title. Skipping image upload leaves the section on component-default/placeholder images = not "done".
+- **Retired features (Dec 2026): e-commerce/Ecwid, the theme settings editor, Chromatic/Storybook.** Their code is kept but disconnected on purpose. Do not register, route or import it again. See `legacy/README.md`.
 - **Unused ≠ dead — never delete blog / commerce / scaffold code.** A fresh StackShift copy ships dormant blog and e-commerce schemas + components (`EcommerceSchema`, `all_products`, `featured_products`, blog sections, their query fragments). They look unused because activation is gated (`mergeReplaceAndAdd` in the serial integration step flips on the **entire** custom layer at once — see below), but deleting them breaks the schema graph the moment that layer activates, and on a fresh site you often can't tell what's load-bearing. Do NOT "clean up," prune, or remove out-of-scope files, imports, or schemas — scope every change to the section you're building. If something looks dead, leave it and flag it, don't delete it.
 - **Never write content to the shared demo `9itgab5x`** — only the project's own dataset + write token.
 - **Never bump `@stackshift-ui/*` / `@webriq-pagebuilder/*` versions** — architecture is frozen.
 - **Never use `yarn generate`/plop headlessly** — interactive, will hang.
 - **Brand styling uses tokens, never raw hex/px** (§4); on a branding conflict, STOP.
-- Custom schema is inert until activated in `schemas/schema.ts`; register new sections in `themePage.ts` too.
+- Custom schema is inert until activated in `schemas/schema.ts`.
 - **Local schema overrides REPLACE the library schema by name — wholesale + project-wide** (`mergeReplaceAndAdd`). Ejecting `features`/`header`/`footer`/`callToAction` means your override must **replicate every library variant + field** before appending new ones, or they silently vanish in Studio on _every_ page. Activating custom schemas turns on the **entire** custom layer at once (blog/commerce + all overrides), not just your section — so the activation step belongs in the single serial integration task, and after it, re-verify `/studio` compiles (the schema graph changed).
 - `next.config.mjs` sets `ignoreBuildErrors:true` — a green build is NOT type-safe; verify your own files with `tsc`.
 - **Mechanical verification ships in-repo — script verdicts override self-assessment.** `scripts/verify-section.sh` (modes: `section` with `--expect` content counts, `page` order/keys, `schema` duplicate fields, `styles` phantom classes/`data-lucide`/`_ref`-as-src/placeholder copy) and `scripts/verify-render.mjs` (rendered app vs rendered mockup: text parity, images, painted palette, page height). The `stackshift-section` skill Phase 5 mandates running all of them; a script `FAIL` can never be reported as PASS.
@@ -163,7 +164,7 @@ before calling a styled section done.
 | `components/sections/*`                                        | local section components (reference: `featured_products`, `navigation`) |
 | `schemas/schema.ts`                                            | schema entry point; custom-schema activation                            |
 | `schemas/custom/**`                                            | local schemas; `common/fields.ts`, `elements/`, section folders         |
-| `schemas/documents/pages.ts`, `themePage.ts`                   | which sections a page may contain                                       |
+| `schemas/documents/pages.ts`                                   | which sections a page may contain                                       |
 | `studio/utils/index.ts`                                        | `mergeReplaceAndAdd` (override-by-name); `EcommerceSchema`              |
 | `pages/api/query.ts`                                           | GROQ queries; `variants` projection fragment                            |
 | `pages/_app.tsx`, `utils/theme/index.ts`, `tailwind.config.ts` | theme → CSS vars → Tailwind tokens                                      |
@@ -183,7 +184,7 @@ improvise a destructive path.
   e.g. `home`). `createOrReplace` overwrites the whole doc and can drop inbound refs — treat a live page as
   read-only.
 - **NEVER delete or remove code** you did not create in the current task: no deleting files under `schemas/`,
-  no removing keys from `components/list.tsx`, no removing members from `pages.ts`/`themePage.ts`, no
+  no removing keys from `components/list.tsx`, no removing members from `pages.ts`, no
   deleting blog/commerce/scaffold code (see §5 "Unused ≠ dead"). Retire by marking, never by deleting.
 - **Retire, don't delete.** When something is superseded, mark it with a `@sunset` comment (§7.4) and leave
   it in place for a human to remove.

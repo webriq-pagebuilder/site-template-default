@@ -1,5 +1,6 @@
 import createProductsPublishAction from "./actions/createProductsPublishAction";
-import createMainProductPublishAction from "./actions/createMainProductPublishAction";
+// 12-29-2026: e-commerce is retired. See legacy/README.md
+// import createMainProductPublishAction from "./actions/createMainProductPublishAction";
 import CustomDuplicateAction from "./actions/CustomDuplicateAction";
 import customBlogPublishAction from "./actions/customBlogPublishAction";
 import { NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO } from "../config";
@@ -67,14 +68,6 @@ export const ResolveDocumentActions = (props) => {
 		]?.includes(context?.schemaType)
 	) {
 		return []; // hide document actions for default slot sections (all are read only)
-	} else if (context?.schemaType === "mainProduct") {
-		// use a custom publish action function for mainProduct documents
-		return [
-			createMainProductPublishAction,
-			...prev.filter(({ action }: { action: string }) =>
-				["discardChanges", "unpublish", "delete"].includes(action)
-			),
-		];
 	} else if (["post"]?.includes(context?.schemaType)) {
 		return [
 			customBlogPublishAction,

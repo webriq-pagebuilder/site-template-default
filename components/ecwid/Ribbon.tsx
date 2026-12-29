@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { EcwidTypes } from "context/_ecwid-types";
 import React from "react";
 

@@ -77,8 +77,7 @@ contract. This gate prevents drift between plan and implementation:
    parallel-safety rule (Phase-B tasks touch only their own folder).
 2. **Per-section subtask docs** (one per mockup section, even L0 content-only): section name, reuse
    decision with rationale, schema fields list, component structure notes.
-3. **Serial integration task doc**: lists every shared-file edit (schema barrel, `list.tsx`, `pages.ts`,
-   `themePage.ts`), the Sanity content migration payload, and the full V1–V6 verification sequence.
+3. **Serial integration task doc**: lists every shared-file edit (schema barrel, `list.tsx`, `pages.ts`), the Sanity content migration payload, and the full V1–V6 verification sequence.
 4. **Register all tasks in `TASKS.md`** under the appropriate status column.
 
 The epic is the contract — agents implementing subtasks read ONLY their subtask doc + the epic's
@@ -208,8 +207,7 @@ only if it's in the component `Variants` map (Phase 3); it's **selectable in the
 also in this `variantsList`. The two can legitimately diverge (e.g. content migrated with a render-only
 variant).
 
-Allow the section on pages — add the SAME member to BOTH `schemas/documents/pages.ts` and
-`themePage.ts`, inside the `sections` array's `of: [...]`:
+Allow the section on pages — add the member to `schemas/documents/pages.ts`, inside the `sections` array's `of: [...]`:
 
 ```ts
 defineArrayMember({ title: "<Display>", name: "<name>", type: "reference", to: [{ type: "<name>" }] }),
@@ -563,7 +561,7 @@ array and prefer the stored field when the projection is empty after filtering
 (`const clean = data?.variants?.posts?.filter(Boolean); posts: (clean?.length ? clean : data?.variants?.blogPosts) ?? undefined`);
 in the **variant**, never `.map()` an array prop without dropping nulls first
 (`(items ?? []).filter(Boolean).map(…)`). The shared-file edits across Phases 1 & 3 —
-`components/list.tsx`, the schema barrel, `schemas/schema.ts`, `pages.ts`/`themePage.ts`,
+`components/list.tsx`, the schema barrel, `schemas/schema.ts`, `pages.ts`,
 `pages/api/query.ts` — **and every Sanity write** must be batched into **one serial integration step**, not
 done per section. Parallel agents editing those files clobber each other; keep each section build confined to
 its own `components/sections/<folder>/` (+ schema folder). After the serial step flips activation on, re-run
@@ -894,7 +892,7 @@ set. If a request needs something not listed here, STOP and report — never imp
 - **NEVER** issue a Sanity `delete` mutation (page, section doc, asset, or schema) — deletion is human-only.
 - **NEVER** `createOrReplace` a live page doc, and **NEVER** edit a live page in place for a structural change.
 - **NEVER** delete files under `schemas/`, remove keys from `components/list.tsx`, or remove members from
-  `pages.ts`/`themePage.ts`. Retire with a `@sunset` comment; a human deletes later.
+  `pages.ts`. Retire with a `@sunset` comment; a human deletes later.
 
 **Step 1 — classify the change into ONE lane (pick Lane B if unsure):**
 

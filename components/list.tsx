@@ -54,17 +54,17 @@ export const Components = {
   textComponent: dynamic(() =>
     import("@stackshift-ui/text-component").then((m) => m.TextComponent),
   ),
-  // C-Studio
-  cartSection: dynamic(() => import("components/sections/cart_section")),
-  featuredProducts: dynamic(
-    () => import("components/sections/featured_products"),
-  ),
-  productInfo: dynamic(() => import("components/sections/product_info")),
-  wishlistSection: dynamic(() => import("components/sections/wishlist")),
-  pages_productInfo: dynamic(
-    () => import("components/sections/pages_productInfo"),
-  ),
-  allProducts: dynamic(() => import("components/sections/all_products")),
+  // 12-29-2026: e-commerce (Ecwid, C-Studio) is retired. See legacy/README.md
+  // cartSection: dynamic(() => import("components/sections/cart_section")),
+  // featuredProducts: dynamic(
+  //   () => import("components/sections/featured_products"),
+  // ),
+  // productInfo: dynamic(() => import("components/sections/product_info")),
+  // wishlistSection: dynamic(() => import("components/sections/wishlist")),
+  // pages_productInfo: dynamic(
+  //   () => import("components/sections/pages_productInfo"),
+  // ),
+  // allProducts: dynamic(() => import("components/sections/all_products")),
   socialMediaFeed: dynamic(
     () => import("components/sections/social_media_feed"),
   ),

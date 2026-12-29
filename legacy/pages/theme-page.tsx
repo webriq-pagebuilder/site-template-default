@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import React from "react";
 import Head from "next/head";
 import { PreviewSuspense } from "next-sanity/preview";

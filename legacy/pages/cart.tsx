@@ -1,18 +1,20 @@
-import React, { useEffect } from "react";
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
+import React from "react";
 import { PreviewSuspense } from "next-sanity/preview";
 import { getClient } from "lib/sanity.client";
 import { usePreviewRefresh } from "lib/sanity.preview";
-import { searchPageQuery, globalSEOQuery } from "pages/api/query";
-import { SearchPageSections } from "components/page/store/search";
+import { cartPageQuery, globalSEOQuery } from "pages/api/query";
+import { CartSections } from "components/page/store/cart";
 import { PreviewNoContent } from "components/PreviewNoContent";
-import PageNotFound from "pages/404";
 import { filterDataToSingleItem } from "components/list";
 import { SEO } from "components/SEO";
 import { PreviewBanner } from "components/PreviewBanner";
 import InlineEditorContextProvider from "context/InlineEditorContext";
 import { CommonPageData, SeoTags } from "types";
 
-interface SeachPageProps {
+interface CartPageProps {
   data: Data;
   preview: boolean;
   source?: string;
@@ -20,34 +22,31 @@ interface SeachPageProps {
 }
 
 interface Data {
-  searchData: SearchData;
+  cartData: CartData;
 }
-
-export interface SearchData extends CommonPageData {
-  collections: any;
-  slug: string | string[] | null;
+export interface CartData extends CommonPageData {
+  cartSectionVariant?: {
+    variant: string;
+    _type: string;
+  };
+  id?: string;
 }
 
 interface DocumentWithPreviewProps {
   data: Data;
 }
 
-function SearchPage({ data, preview, source }: SeachPageProps) {
+function CartPage({ data, preview, source }: CartPageProps) {
   const showInlineEditor = source === "studio";
-  useEffect(() => {
-    if (typeof Ecwid !== "undefined") {
-      window.Ecwid.init();
-    }
-  }, []);
-  
-  if (!data?.searchData) {
+
+  if (!data?.cartData) {
     return <PageNotFound />
   } else {
     if (preview) {
       return (
         <>
           <PreviewBanner />
-          <PreviewSuspense fallback="Loading...">
+          <PreviewSuspense fallback="Loading">
             <InlineEditorContextProvider showInlineEditor={showInlineEditor}>
               <DocumentWithPreview {...{ data }} />
             </InlineEditorContextProvider>
@@ -67,14 +66,14 @@ function SearchPage({ data, preview, source }: SeachPageProps) {
  * @returns Document with published data
  */
 function Document({ data }: { data: Data }) {
-  const publishedData = data?.searchData;
+  const publishedData = data?.cartData;
 
   // General safeguard against empty data
   if (!publishedData) {
     return null;
   }
 
-  return data?.searchData && <SearchPageSections data={publishedData} />;
+  return data?.cartData && <CartSections data={publishedData} />;
 }
 
 /**
@@ -86,7 +85,7 @@ function Document({ data }: { data: Data }) {
 function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
   usePreviewRefresh();
 
-  const previewData = data?.searchData;
+  const previewData: CartData = data?.cartData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -102,7 +101,7 @@ function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
         previewData?.sections?.length === 0) && <PreviewNoContent />}
 
       {/*  Show page sections */}
-      {data?.searchData && <SearchPageSections data={previewData} />}
+      {data?.cartData && <CartSections data={previewData} />}
     </>
   );
 }
@@ -110,38 +109,29 @@ function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
 export async function getStaticProps({
   preview = false,
   previewData = {},
-}: any): Promise<{ props: SeachPageProps }> {
+}: any): Promise<{ props: CartPageProps }> {
   const client = getClient(preview);
 
-  const [searchPage, globalSEO] = await Promise.all([
-    client.fetch(searchPageQuery),
+  const [cartPage, globalSEO] = await Promise.all([
+    client.fetch(cartPageQuery),
     client.fetch(globalSEOQuery),
   ]);
 
   // pass page data and preview to helper function
-  const searchData: SearchData = filterDataToSingleItem(searchPage, preview);
+  const cartData: CartData = filterDataToSingleItem(cartPage, preview);
 
-  const data = { searchData };
+  const data = { cartData: cartData || null };
 
+  // SEO tags
   const seo = SEO({
     data: {
-      title: "Search",
-      type: data?.searchData?._type,
-      route: "search",
-      ...data?.searchData,
+      title: "Cart",
+      type: data?.cartData?._type || "cartPage",
+      route: "cart",
+      ...data?.cartData,
     },
     defaultSeo: globalSEO,
   });
-
-  if (!searchData) {
-    return {
-      props: {
-        preview,
-        data: { searchData: null },
-        seo,
-      },
-    };
-  }
 
   return {
     props: {
@@ -153,4 +143,4 @@ export async function getStaticProps({
   };
 }
 
-export default React.memo(SearchPage);
+export default React.memo(CartPage);

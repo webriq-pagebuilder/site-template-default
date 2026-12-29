@@ -74,7 +74,7 @@ export default defineType({
               const defaultLabel = "Default C-Studio Navigation";
 
               // Do not display default navigation if C-Studio is not enabled
-              if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO === "false") {
+              if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO !== "true") {
                 return {
                   filter: "label != $label",
                   params: { label: defaultLabel },
@@ -231,7 +231,7 @@ export default defineType({
               const defaultLabel = "Default C-Studio Footer";
 
               // Do not display default footer if C-Studio is not enabled
-              if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO === "false") {
+              if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO !== "true") {
                 return {
                   filter: "label != $label",
                   params: { label: defaultLabel },
