@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from "react";
 import type { AppProps } from "next/app";
-import { NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO } from "studio/config";
 import { useRouter } from "next/router";
 import { setProjectTheme } from "utils/theme";
-import { getClient } from "lib/sanity.client";
-import { getGlobalCookies } from "./api/query";
+import { fetchSiteData } from "lib/site-data";
 import { defaultThemeConfig } from "components/theme-settings/defaultThemeConfig";
 import { StackShiftUIProvider } from "@stackshift-ui/system";
 import { Image, Link } from "components/ui";
 import { Components } from "components/list";
 import Head from "next/head";
-import useScript from "utils/useScript";
 
 // global styles
 import "vanilla-cookieconsent/dist/cookieconsent.css";
@@ -33,9 +30,8 @@ function App({ Component, pageProps }: AppProps) {
   ];
 
   const router = useRouter();
-  const client = getClient(preview);
 
-  // patch: cleanup `secret=<secret>&slug=<slug>` when on preview mode as this causes ECWID to refresh indefinitely
+  // patch: cleanup `secret=<secret>&slug=<slug>` when on preview mode
   useEffect(() => {
     if (
       typeof window !== "undefined" &&
@@ -47,84 +43,19 @@ function App({ Component, pageProps }: AppProps) {
     }
   }, [preview, router]);
 
-  if (NEXT_PUBLIC_SANITY_STUDIO_IN_CSTUDIO === "true") {
-    let script_status = useScript(process.env.NEXT_PUBLIC_ECWID_SCRIPT);
-
-    // for Ecwid script
-    useEffect(() => {
-      if (script_status === "ready") {
-        try {
-          window.Ecwid.OnAPILoaded.add(function () {
-            window.Ecwid.init();
-          });
-          window.Ecwid.OnPageLoaded.add(function (page) {
-            if (page.type === "CATEGORY" || page.type === "PRODUCT") {
-              Ecwid.openPage("cart");
-            }
-            if (page.type === "CART") {
-              let elem = document.querySelector(".ec-cart--empty button");
-              elem.addEventListener("click", (e) => {
-                e.preventDefault();
-                window.location.href = "/collections/all-products";
-              });
-            }
-          });
-        } catch (error) {
-          console.log(error);
-        }
-      }
-    }, [script_status]);
-  }
-
-  // get current theme settings
+  // Load the saved theme. The theme editor was retired in December 2026, so the
+  // site no longer watches for changes. `/api/site-data` is cached, so a new
+  // theme can take a few minutes to reach visitors.
   useEffect(() => {
-    const query = preview
-      ? "*[_type=='themeSettings'][0]"
-      : "*[_type=='themeSettings' && !(_id in path('drafts.**'))][0]";
-
-    // get initial theme settings
-    client.fetch(
-      `${query}{
-        ...,
-        themes[] {
-          ...,
-          colors {
-            light {
-              background,
-              primary,
-              secondary,
-            },
-            dark {
-              background,
-              primary,
-              secondary,
-            }
-          }
-        }
-      }`
-    )
-    .then((initialConfig) => {
-      const currentTheme = initialConfig;
-      setThemeConfig(currentTheme);
-    });
-
-    // listen to real-time updates to theme settings
-    const subscription = client.listen(query).subscribe((config) => {
-      if (config) {
-        const theme = config?.result;
-        setThemeConfig(theme);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    fetchSiteData("theme", { preview })
+      .then(setThemeConfig)
+      .catch((error) => console.error(error));
   }, [preview]);
 
   // fetch cookies component
   useEffect(() => {
     try {
-      client.fetch(getGlobalCookies).then((cookies) => {
+      fetchSiteData("cookies", { preview }).then((cookies) => {
         if (cookies) {
           if (!cookiesExcludedRoutes?.includes(router?.route)) {
             // Set cookies at the top level of data

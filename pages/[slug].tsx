@@ -4,7 +4,7 @@ import { groq } from "next-sanity";
 import { PreviewSuspense } from "next-sanity/preview";
 import { sanityClient, getClient } from "lib/sanity.client";
 import { blogQuery, slugQuery, globalSEOQuery } from "./api/query";
-import { usePreview } from "lib/sanity.preview";
+import { usePreviewRefresh } from "lib/sanity.preview";
 import { PageSections } from "components/page";
 import BlogSections from "components/blog";
 import { PreviewBanner } from "components/PreviewBanner";
@@ -20,7 +20,6 @@ import { addSEOJsonLd } from "components/SEO";
 interface PageBySlugProps {
   data: Data;
   preview: boolean;
-  token: string | null;
   source: string;
   seo?: SeoTags[];
   seoSchema?: SeoSchema;
@@ -29,7 +28,6 @@ interface PageBySlugProps {
 interface DocumentWithPreviewProps {
   data: Data;
   slug: string | string[];
-  token: string | null;
   source: string;
 }
 
@@ -48,7 +46,6 @@ export interface PageData extends CommonPageData {
 export function PageBySlug({
   data,
   preview,
-  token,
   source,
 }: PageBySlugProps) {
   const router = useRouter();
@@ -67,7 +64,6 @@ export function PageBySlug({
               <DocumentWithPreview
                 {...{
                   data,
-                  token: token || null,
                   slug,
                   source,
                 }}
@@ -115,7 +111,6 @@ function Document({ data }: { data: Data }) {
  *
  * @param data Data from getStaticProps based on current slug value
  * @param slug Slug value from getStaticProps
- * @param token Token value supplied via `/api/preview` route
  * @param source Source value supplied via `/api/preview` route
  *
  * @returns Document with preview data
@@ -123,19 +118,10 @@ function Document({ data }: { data: Data }) {
 function DocumentWithPreview({
   data,
   slug,
-  token = null,
 }: DocumentWithPreviewProps) {
-  // Current drafts data in Sanity
-  const previewDataEventSource = usePreview(
-    token,
-    data?.pageData ? slugQuery : blogQuery, // as a fallback we assume it's a blog post
-    {
-      slug,
-    }
-  );
+  usePreviewRefresh();
 
-  const previewData: PageData | BlogsData =
-    previewDataEventSource?.[0] || previewDataEventSource; // Latest preview data in Sanity
+  const previewData: PageData | BlogsData = data?.pageData || data?.blogData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -167,10 +153,7 @@ export const getStaticProps: GetStaticProps = async ({
   preview = false,
   previewData = {},
 }: any): Promise<{ props: PageBySlugProps; revalidate?: number }> => {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+  const client = getClient(preview);
   
   const [page, blogData, globalSEO] = await Promise.all([
     client.fetch(slugQuery, { slug: params.slug }),
@@ -214,7 +197,6 @@ export const getStaticProps: GetStaticProps = async ({
   return {
     props: {
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData?.source) || "",
       data,
       seo,

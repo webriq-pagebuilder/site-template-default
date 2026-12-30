@@ -1,6 +1,9 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { createContext, useContext, useEffect, useState, useMemo } from "react";
 import { ToastContainer, toast } from "react-toast";
-import { sanityClient } from "lib/sanity.client";
+import { fetchSiteData } from "lib/site-data";
 import { includes } from "lodash";
 import { EProduct, EcwidTypes } from "./_ecwid-types";
 import { isEqual } from "lodash";
@@ -247,15 +250,9 @@ export function EcwidContextProvider({ children }) {
       // only run functions when favorite product ids are available
       if (favorites?.productIds) {
         try {
-          const query =
-            '*[_type=="mainProduct" && ecwidProductId in $ids && !(_id in path("drafts.**"))]';
-          const params = {
-            ids: favorites?.productIds,
-          };
-
-          const studio: CollectionProduct[] = await sanityClient
-            .fetch(query, params)
-            .then((result) => result);
+          const studio = await fetchSiteData<CollectionProduct[]>("products", {
+            ids: favorites.productIds.join(","),
+          });
 
           const productReq = await fetch(
             `/api/ecwid/products/search?productIds=${favorites.productIds}`

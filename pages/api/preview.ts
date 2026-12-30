@@ -1,18 +1,10 @@
 function redirectToPreview(res, source, Location) {
-  const token = process.env.NEXT_PUBLIC_SANITY_API_READ_TOKEN;
-  if (!token) {
-    throw new TypeError(`Missing NEXT_PUBLIC_SANITY_API_READ_TOKEN`);
+  if (!process.env.SANITY_API_READ_TOKEN) {
+    throw new TypeError(`Missing SANITY_API_READ_TOKEN`);
   }
 
-  // Set the token in the preview cookie to enable non-chrome browsers
-  res.setPreviewData({
-    title: "Preview Mode: Token",
-    description:
-      "Uses a viewer token and EventSource polyfill, heavy but highest probability of success",
-    authMode: "token",
-    token,
-    source,
-  });
+  // Never add the API token here: getStaticProps would pass it to the browser
+  res.setPreviewData({ source });
   // Redirect to a preview capable route
   res.writeHead(307, { Location });
   res.end();

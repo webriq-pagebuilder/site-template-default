@@ -1,7 +1,10 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import React from "react";
 import { PreviewSuspense } from "next-sanity/preview";
 import { getClient } from "lib/sanity.client";
-import { usePreview } from "lib/sanity.preview";
+import { usePreviewRefresh } from "lib/sanity.preview";
 import { cartPageQuery, globalSEOQuery } from "pages/api/query";
 import { CartSections } from "components/page/store/cart";
 import { PreviewNoContent } from "components/PreviewNoContent";
@@ -14,7 +17,6 @@ import { CommonPageData, SeoTags } from "types";
 interface CartPageProps {
   data: Data;
   preview: boolean;
-  token?: string;
   source?: string;
   seo?: SeoTags[];
 }
@@ -32,10 +34,9 @@ export interface CartData extends CommonPageData {
 
 interface DocumentWithPreviewProps {
   data: Data;
-  token: string;
 }
 
-function CartPage({ data, preview, token, source }: CartPageProps) {
+function CartPage({ data, preview, source }: CartPageProps) {
   const showInlineEditor = source === "studio";
 
   if (!data?.cartData) {
@@ -47,7 +48,7 @@ function CartPage({ data, preview, token, source }: CartPageProps) {
           <PreviewBanner />
           <PreviewSuspense fallback="Loading">
             <InlineEditorContextProvider showInlineEditor={showInlineEditor}>
-              <DocumentWithPreview {...{ data, token }} />
+              <DocumentWithPreview {...{ data }} />
             </InlineEditorContextProvider>
           </PreviewSuspense>
         </>
@@ -78,14 +79,13 @@ function Document({ data }: { data: Data }) {
 /**
  *
  * @param data Data from getStaticProps based on current slug value
- * @param token Token value supplied via `/api/preview` route
  *
  * @returns Document with preview data
  */
-function DocumentWithPreview({ data, token = null }: DocumentWithPreviewProps) {
-  const previewDataEventSource = usePreview(token, cartPageQuery);
-  const previewData: CartData =
-    previewDataEventSource?.[0] || previewDataEventSource;
+function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
+  usePreviewRefresh();
+
+  const previewData: CartData = data?.cartData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -110,10 +110,7 @@ export async function getStaticProps({
   preview = false,
   previewData = {},
 }: any): Promise<{ props: CartPageProps }> {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+  const client = getClient(preview);
 
   const [cartPage, globalSEO] = await Promise.all([
     client.fetch(cartPageQuery),
@@ -123,7 +120,7 @@ export async function getStaticProps({
   // pass page data and preview to helper function
   const cartData: CartData = filterDataToSingleItem(cartPage, preview);
 
-  const data = { cartData };
+  const data = { cartData: cartData || null };
 
   // SEO tags
   const seo = SEO({
@@ -139,7 +136,6 @@ export async function getStaticProps({
   return {
     props: {
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData.source) || "",
       data,
       seo,

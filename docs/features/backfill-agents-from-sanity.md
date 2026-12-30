@@ -58,7 +58,7 @@ use_cases: [...]
 | ----------------------------------- | ---------------------------------------------------- |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`     | Always                                               |
 | `NEXT_PUBLIC_SANITY_DATASET`        | Always (defaults to `production`)                    |
-| `NEXT_PUBLIC_SANITY_API_READ_TOKEN` | Always (read-only token; undefined = public dataset) |
+| `SANITY_API_READ_TOKEN` | Always (read-only token; undefined = public dataset) |
 | `ANTHROPIC_API_KEY`                 | Enrich mode only                                     |
 
 All vars are loaded from `.env.local` automatically via `@next/env`.

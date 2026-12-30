@@ -78,7 +78,7 @@ yarn build && grep -c "agents/" public/llms.txt
 
 - **Direct mode** (default) maps Sanity fields to frontmatter deterministically — safe to run repeatedly, skips existing files unless `--overwrite`.
 - **Enrich mode** additionally calls Claude (requires `ANTHROPIC_API_KEY`); the SDK is dynamically imported, so direct mode never touches it.
-- Env vars (`NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_READ_TOKEN`) load from `.env.local` automatically.
+- Env vars (`NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`) load from `.env.local` automatically.
 
 Full flag reference, frontmatter output format, and implementation notes: [`docs/features/backfill-agents-from-sanity.md`](features/backfill-agents-from-sanity.md).
 

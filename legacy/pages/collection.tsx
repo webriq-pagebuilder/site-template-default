@@ -1,69 +1,79 @@
-/** This component displays content for the PRODUCT page */
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
+/** This component displays content for the COLLECTIONS page */
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/router";
 import { groq } from "next-sanity";
 import { PreviewSuspense } from "next-sanity/preview";
 import { sanityClient, getClient } from "lib/sanity.client";
-import { usePreview } from "lib/sanity.preview";
-import { globalSEOQuery, productsQuery } from "pages/api/query";
+import { usePreviewRefresh } from "lib/sanity.preview";
+import { collectionsQuery, globalSEOQuery } from "pages/api/query";
 import PageNotFound from "pages/404";
 import { filterDataToSingleItem } from "components/list";
 import { SEO } from "components/SEO";
 import { PreviewBanner } from "components/PreviewBanner";
 import { PreviewNoContent } from "components/PreviewNoContent";
-import { ProductSections } from "components/page/store/products";
+import { CollectionSections } from "components/page/store/collections";
 import InlineEditorContextProvider from "context/InlineEditorContext";
-import { CollectionProduct, CommonSections, SeoTags, SeoSchema } from "types";
-import { addSEOJsonLd } from "components/SEO";
 
-interface ProductPageBySlugProps {
+import {
+  CommonPageData,
+  CommonSections,
+  CollectionProduct,
+  SeoTags,
+} from "types";
+
+interface CollectionPageBySlugProps {
   data: Data;
   preview: boolean;
-  token: string;
   source: string;
   seo?: SeoTags[];
-  seoSchema?: SeoSchema;
 }
-
 interface Data {
-  productData: ProductData;
+  collectionData: CollectionData;
 }
 
-export interface ProductData extends CollectionProduct {
-  commonSections: CommonSections;
-  hasNeverPublished?: boolean;
+export interface CollectionData extends CommonPageData {
+  collectionInfoVariant?: {
+    variant?: string;
+  };
+  commonSections?: CommonSections | null;
+  products?: CollectionProduct[] | null;
+  slug?: string | null;
+  name?: string | null;
+  hasNeverPublished?: boolean | null;
 }
 
 interface DocumentWithPreviewProps {
   data: Data;
-  token: string;
   slug: string | string[];
 }
 
-function ProductPageBySlug({
+function CollectionPageBySlug({
   data,
   preview,
-  token,
   source,
-}: ProductPageBySlugProps) {
+}: CollectionPageBySlugProps) {
   const router = useRouter();
   const slug = router.query.slug;
   const showInlineEditor = source === "studio";
+
   useEffect(() => {
     if (typeof Ecwid !== "undefined") Ecwid.init();
   }, []);
 
-  if (!data?.productData) {
+  if (!data?.collectionData) {
     return <PageNotFound />;
   } else {
     if (preview) {
       return (
         <>
           <PreviewBanner />
-          <PreviewSuspense fallback={"Loading..."}>
+          <PreviewSuspense fallback="Loading...">
             <InlineEditorContextProvider showInlineEditor={showInlineEditor}>
-              <DocumentWithPreview {...{ data, token: token || null, slug }} />
+              <DocumentWithPreview {...{ data, slug }} />
             </InlineEditorContextProvider>
           </PreviewSuspense>
         </>
@@ -81,7 +91,7 @@ function ProductPageBySlug({
  * @returns Document with published data
  */
 function Document({ data }: { data: Data }) {
-  const publishedData = data?.productData; // latest published data in Sanity
+  const publishedData = data?.collectionData; // latest published data in Sanity
 
   // General safeguard against empty data
   if (!publishedData) {
@@ -92,14 +102,13 @@ function Document({ data }: { data: Data }) {
     return <PageNotFound />;
   }
 
-  return data?.productData && <ProductSections data={publishedData} />;
+  return data?.collectionData && <CollectionSections data={publishedData} />;
 }
 
 /**
  *
  * @param data Data from getStaticProps based on current slug value
  * @param slug Slug value from getStaticProps
- * @param token Token value supplied via `/api/preview` route
  * @param source Source value supplied via `/api/preview` route
  *
  * @returns Document with preview data
@@ -107,11 +116,10 @@ function Document({ data }: { data: Data }) {
 function DocumentWithPreview({
   data,
   slug,
-  token = null,
 }: DocumentWithPreviewProps) {
-  // Current drafts data in Sanity
-  const previewDataEventSource = usePreview(token, productsQuery, { slug });
-  const previewData = previewDataEventSource?.[0] || previewDataEventSource; // Latest preview data in Sanity
+  usePreviewRefresh();
+
+  const previewData: CollectionData = data?.collectionData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -126,7 +134,7 @@ function DocumentWithPreview({
         previewData?.sections?.length === 0) && <PreviewNoContent />}
 
       {/* Show Product page sections */}
-      {previewData && <ProductSections data={previewData} />}
+      {data?.collectionData && <CollectionSections data={previewData} />}
     </>
   );
 }
@@ -135,58 +143,43 @@ export async function getStaticProps({
   params,
   preview = false,
   previewData = {},
-}: any): Promise<{ props: ProductPageBySlugProps; revalidate: number }> {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+}: any): Promise<{ props: CollectionPageBySlugProps; revalidate: number }> {
+  const client = getClient(preview);
 
-  const [products, globalSEO] = await Promise.all([
-    client.fetch(productsQuery, { slug: params.slug }),
+  const [collections, globalSEO] = await Promise.all([
+    client.fetch(collectionsQuery, {
+      slug: params.slug,
+    }),
     client.fetch(globalSEOQuery),
   ]);
 
-  // pass products data and preview to helper function
-  const singleProductsData: ProductData = filterDataToSingleItem(
-    products,
+  // pass collections data and preview to helper function
+  const singleCollectionsData: CollectionData = filterDataToSingleItem(
+    collections,
     preview
   );
 
   const data = {
-    productData: singleProductsData || null,
+    collectionData: singleCollectionsData || null,
   };
 
   // SEO tags
   const seo = SEO({
     data: {
-      title: data?.productData?.name || "Stackshift | Product page",
-      type: data?.productData?._type || "mainProduct",
-      route: `products/${params?.slug}`,
-      ...data?.productData?.seo,
+      title: data?.collectionData?.name || "Stackshift | Collections page",
+      type: data?.collectionData?._type || "mainCollection",
+      route: `collections/${params?.slug}`,
+      ...data?.collectionData?.seo,
     },
     defaultSeo: globalSEO,
   });
 
-  // Structured data (JSON-LD encoding)
-  const seoSchema = {
-    key: `${data?.productData?._type}-jsonld`,
-    innerHTML: addSEOJsonLd({
-      seo: seo,
-      type: data?.productData?._type,
-      defaults: globalSEO,
-      slug: params?.slug,
-      pageData: data?.productData,
-    }),
-  };
-
   return {
     props: {
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData.source) || "",
       data,
       seo,
-      seoSchema,
     },
     // If webhooks isn't setup then attempt to re-generate in 1 minute intervals
     revalidate: process.env.SANITY_REVALIDATE_SECRET ? undefined : 60,
@@ -204,14 +197,14 @@ export async function getStaticPaths() {
     };
   }
 
-  const products = await sanityClient.fetch(
-    groq`*[_type == "mainProduct" && !(_id in path("drafts.**")) && defined(slug.current)][].slug.current`
+  const collections = await sanityClient.fetch(
+    groq`*[_type == "mainCollection" && !(_id in path("drafts.**")) && defined(slug.current)][].slug.current`
   );
 
   return {
-    paths: products.map((slug) => ({ params: { slug } })),
+    paths: collections.map((slug) => ({ params: { slug } })),
     fallback: true,
   };
 }
 
-export default React.memo(ProductPageBySlug);
+export default React.memo(CollectionPageBySlug);

@@ -48,8 +48,6 @@ export default defineConfig({
     webriqScheduledPublishing(),
     webriqGPT3(),
     webriQInspectorInlineEdit({
-      // Append custom document types
-      documentTypes: (defaults) => [...defaults, "themePage"],
       // Use your existing custom preview URL
       resolvePreviewUrl: customResolvePreviewUrl,
     }),

@@ -1,7 +1,6 @@
 import {
   SANITY_PROJECT_ID,
   SANITY_PROJECT_DATASET,
-  SANITY_API_READ_TOKEN,
 } from "studio/config";
 
 interface Config {
@@ -9,9 +8,9 @@ interface Config {
   projectId: string;
   useCdn: boolean;
   apiVersion: string;
-  token?: string;
 }
 
+// Shared with the browser: never add an API token here. See lib/sanity.client.ts
 let config: Config = {
   // Find your project ID and dataset in `sanity.json` in your studio project
   dataset: SANITY_PROJECT_DATASET,
@@ -25,7 +24,6 @@ let config: Config = {
   // And every page load calls getStaticProps.
   // To get the lowest latency, lowest cost, and latest data, use the Instant Preview mode
   apiVersion: "2022-03-13",
-  token: SANITY_API_READ_TOKEN,
 };
 
 export { config };

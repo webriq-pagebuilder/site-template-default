@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import {
   LabeledRoute,
   LabeledRouteWithKey,
@@ -15,7 +14,8 @@ const Variants = {
   variant_b: NavigationVariants.Navigation_B,
   variant_c: NavigationVariants.Navigation_C,
   variant_d: NavigationVariants.Navigation_D,
-  variant_e: dynamic(() => import("./variant_e")),
+  // 12-29-2026: e-commerce navigation is retired. See legacy/README.md
+  // variant_e: dynamic(() => import("./variant_e")),
   variant_f: NavigationVariants.Navigation_F,
   variant_g: NavigationVariants.Navigation_G,
   variant_h: NavigationVariants.Navigation_H,

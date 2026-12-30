@@ -1,26 +1,28 @@
-/**
- * Server-side Sanity utilities. By having these in a separate file from the
- * utilities we use on the client side, we are able to tree-shake (remove)
- * code that is not used on the client side.
- */
 import { createClient } from "next-sanity";
 import { config } from "./config";
 
-// Set up the client for fetching data in the getProps page functions
-export const client = createClient(config);
+// Server-only. This file is also imported by browser code, where Next.js leaves
+// this undefined. Never rename it to NEXT_PUBLIC_*: that inlines the token in
+// the public JavaScript.
+const token = process.env.SANITY_API_READ_TOKEN;
 
-// Set up the client for fetching data in the getProps page functions
-export const sanityClient = createClient(config);
+// Published content only. In the browser it has no token, so it can only read
+// public datasets: use `fetchSiteData` there instead.
+export const sanityClient = createClient({
+  ...config,
+  token,
+  perspective: "published",
+});
 
-// Set up a preview client with serverless authentication for drafts
+export const client = sanityClient;
+
+// Drafts overlaid on published content, including referenced sections.
+// Only works on the server.
 export const previewClient = createClient({
   ...config,
+  token,
   useCdn: false,
-  // Fallback to using the WRITE token until https://www.sanity.io/docs/vercel-integration starts shipping a READ token.
-  // As this client only exists on the server and the token is never shared with the browser, we ddon't risk escalating permissions to untrustworthy users
-  token:
-    process.env.NEXT_PUBLIC_SANITY_API_READ_TOKEN ||
-    process.env.SANITY_API_WRITE_TOKEN,
+  perspective: "previewDrafts",
 });
 
 // Helper function for easily switching between normal client and preview client

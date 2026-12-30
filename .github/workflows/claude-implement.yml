@@ -247,8 +247,8 @@ jobs:
         run: |
           echo "NEXT_PUBLIC_SANITY_PROJECT_ID=${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}" >> .env.local
           echo "NEXT_PUBLIC_SANITY_DATASET=${{ secrets.NEXT_PUBLIC_SANITY_DATASET }}" >> .env.local
-          echo "NEXT_PUBLIC_SANITY_API_READ_TOKEN=${{ secrets.SANITY_READ_TOKEN }}" >> .env.local
-          echo "NEXT_PUBLIC_SANITY_API_WRITE_TOKEN=${{ secrets.SANITY_WRITE_TOKEN }}" >> .env.local
+          echo "SANITY_API_READ_TOKEN=${{ secrets.SANITY_READ_TOKEN }}" >> .env.local
+          echo "SANITY_API_WRITE_TOKEN=${{ secrets.SANITY_WRITE_TOKEN }}" >> .env.local
 
       - name: Run Claude Code headless (via OpenRouter / DeepSeek)
         id: claude

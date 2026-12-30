@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 export default async (req, res) => {
   if (req.method !== "GET") {
     return res.status(400).json({ message: "GET method only" });

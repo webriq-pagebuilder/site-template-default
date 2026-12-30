@@ -1,8 +1,11 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import React from "react";
 import Head from "next/head";
 import { PreviewSuspense } from "next-sanity/preview";
 import { getClient } from "lib/sanity.client";
-import { usePreview } from "lib/sanity.preview";
+import { usePreviewRefresh } from "lib/sanity.preview";
 import { themePageQuery } from "pages/api/query";
 import { PageSections } from "components/page";
 import { PreviewNoContent } from "components/PreviewNoContent";
@@ -17,7 +20,6 @@ import PageNotFound from "pages/404";
 interface ThemePageProps {
   data: Data;
   preview: boolean;
-  token?: string;
   source?: string;
   theme?: any;
 }
@@ -36,10 +38,9 @@ export interface ThemePageData extends CommonPageData {
 
 interface DocumentWithPreviewProps {
   data: Data;
-  token: string | undefined | null;
 }
 
-function ThemePage ({ data, preview, token, source, theme }: ThemePageProps) {
+function ThemePage ({ data, preview, source, theme }: ThemePageProps) {
   const showThemeSetting = source === "theme";
 
   if (!preview || !showThemeSetting || !data?.themePageData) {
@@ -53,7 +54,7 @@ function ThemePage ({ data, preview, token, source, theme }: ThemePageProps) {
         <ThemeSettings preview={preview} themeSettings={theme} />
       )}
       <PreviewSuspense fallback="Loading...">
-        <DocumentWithPreview {...{ data, token }} />
+        <DocumentWithPreview {...{ data }} />
       </PreviewSuspense>
     </>
   );
@@ -62,14 +63,13 @@ function ThemePage ({ data, preview, token, source, theme }: ThemePageProps) {
 /**
  *
  * @param data Data from getStaticProps based on current slug value
- * @param token Token value supplied via `/api/preview` route
  *
  * @returns Document with preview data
  */
-function DocumentWithPreview({ data, token = null }: DocumentWithPreviewProps) {
-  const previewDataEventSource = usePreview(token, themePageQuery);
-  const previewData: ThemePageData =
-    previewDataEventSource?.[0] || previewDataEventSource;
+function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
+  usePreviewRefresh();
+
+  const previewData: ThemePageData = data?.themePageData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -97,10 +97,7 @@ export async function getStaticProps({
   preview = false,
   previewData = {},
 }: any): Promise<{ props: ThemePageProps }> {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+  const client = getClient(preview);
 
   const themeQuery = preview
     ? "*[_type=='themeSettings'][0]"
@@ -131,7 +128,6 @@ export async function getStaticProps({
     props: {
       theme,
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData.source) || "",
       data,
     },

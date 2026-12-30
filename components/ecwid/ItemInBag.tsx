@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { useEcwid } from "context/EcwidContext";
 import React from "react";
 import AddToWishlist from "./AddToWishlist";

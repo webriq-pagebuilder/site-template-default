@@ -4,19 +4,20 @@ import { fetchDynamicComponentsData, renameVariantKeys } from "utils/schemas";
 import { EcommerceSchema, mergeReplaceAndAdd } from "studio/utils";
 
 import pages from "./documents/pages";
-import themePage from "./documents/themePage";
+// 12-29-2026: the theme editor and its page are retired. See legacy/README.md
+// import themePage from "./documents/themePage";
 
 // default schemas
 import { baseSchema } from "@webriq-pagebuilder/sanity-plugin-schema-default";
 import { blogSchema } from "@webriq-pagebuilder/sanity-plugin-schema-blog";
-import { commerceSchema } from "@webriq-pagebuilder/sanity-plugin-schema-commerce";
+// 12-29-2026: e-commerce (Ecwid, C-Studio) is retired. See legacy/README.md
+// import { commerceSchema } from "@webriq-pagebuilder/sanity-plugin-schema-commerce";
 
 const baseSchemaArray = Object.values(baseSchema);
 const blogSchemaArray = Object.values(blogSchema);
-const commerceSchemaArray = Object.values(commerceSchema);
+// const commerceSchemaArray = Object.values(commerceSchema);
 
-const defaultSchemas = [...baseSchemaArray, ...blogSchemaArray];
-const baseSchemas = mergeReplaceAndAdd(defaultSchemas, commerceSchemaArray);
+const baseSchemas: any[] = [...baseSchemaArray, ...blogSchemaArray];
 
 // Uncomment these code below if we have custom components
 //import customSchema from "./custom";
@@ -24,7 +25,7 @@ const baseSchemas = mergeReplaceAndAdd(defaultSchemas, commerceSchemaArray);
 
 const allSchemas = (() => {
   // 12-04-2024: Hide socialMediaFeed component until Instagram integration has been updated
-  const mergedSchemas = mergeReplaceAndAdd(baseSchemas, commerceSchemaArray); // comment this code if we have custom components
+  const mergedSchemas = baseSchemas; // comment this code if we have custom components
 
   // Uncomment the line to replace line 33 if we have custom components
   //const mergedSchemas = mergeReplaceAndAdd(baseSchemas, updatedSchemaArray);
@@ -96,4 +97,4 @@ const schemasWithComponents = await Promise.all(
   })
 );
 
-export const schemaTypes = [pages, themePage, ...schemasWithComponents];
+export const schemaTypes = [pages, ...schemasWithComponents];

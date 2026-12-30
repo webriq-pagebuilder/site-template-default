@@ -1,3 +1,6 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import { memo, useMemo, useEffect } from "react";
 import { TypedObject } from "sanity";
 import dynamic from "next/dynamic";

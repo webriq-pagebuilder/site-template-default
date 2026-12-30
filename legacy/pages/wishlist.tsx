@@ -1,7 +1,10 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import React, { useEffect } from "react";
 import { PreviewSuspense } from "next-sanity/preview";
 import { getClient } from "lib/sanity.client";
-import { usePreview } from "lib/sanity.preview";
+import { usePreviewRefresh } from "lib/sanity.preview";
 import { wishlistPageQuery, globalSEOQuery } from "pages/api/query";
 import { WishlistSections } from "components/page/store/wishlist";
 import { PreviewNoContent } from "components/PreviewNoContent";
@@ -15,7 +18,6 @@ import { CommonPageData, SeoTags } from "types";
 interface WishListPageProps {
   data: Data;
   preview: boolean;
-  token?: string;
   source?: string;
   seo?: SeoTags[];
 }
@@ -33,10 +35,9 @@ export interface WishlistData extends CommonPageData {
 
 interface DocumentWithPreviewProps {
   data: Data;
-  token: string;
 }
 
-function WishlistPage({ data, preview, token, source }: WishListPageProps) {
+function WishlistPage({ data, preview, source }: WishListPageProps) {
   const showInlineEditor = source === "studio";
   useEffect(() => {
     if (typeof Ecwid !== "undefined") {
@@ -53,7 +54,7 @@ function WishlistPage({ data, preview, token, source }: WishListPageProps) {
           <PreviewBanner />
           <PreviewSuspense fallback={"Loading..."}>
             <InlineEditorContextProvider showInlineEditor={showInlineEditor}>
-              <DocumentWithPreview {...{ data, token }} />
+              <DocumentWithPreview {...{ data }} />
             </InlineEditorContextProvider>
           </PreviewSuspense>
         </>
@@ -84,14 +85,13 @@ function Document({ data }: { data: Data }) {
 /**
  *
  * @param data Data from getStaticProps based on current slug value
- * @param token Token value supplied via `/api/preview` route
  *
  * @returns Document with preview data
  */
-function DocumentWithPreview({ data, token = null }: DocumentWithPreviewProps) {
-  const previewDataEventSource = usePreview(token, wishlistPageQuery);
-  const previewData: WishlistData =
-    previewDataEventSource?.[0] || previewDataEventSource;
+function DocumentWithPreview({ data }: DocumentWithPreviewProps) {
+  usePreviewRefresh();
+
+  const previewData: WishlistData = data?.wishlistData;
 
   // General safeguard against empty data
   if (!previewData) {
@@ -115,10 +115,7 @@ export async function getStaticProps({
   preview = false,
   previewData = {},
 }: any): Promise<{ props: WishListPageProps }> {
-  const client =
-    preview && previewData?.token
-      ? getClient(preview).withConfig({ token: previewData.token })
-      : getClient(false);
+  const client = getClient(preview);
 
   const [wishlistPage, globalSEO] = await Promise.all([
     client.fetch(wishlistPageQuery),
@@ -153,7 +150,6 @@ export async function getStaticProps({
   return {
     props: {
       preview,
-      token: (preview && previewData.token) || "",
       source: (preview && previewData.source) || "",
       data,
       seo,

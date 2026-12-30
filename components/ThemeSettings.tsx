@@ -1,9 +1,13 @@
+// LEGACY: retired in December 2026 and not connected to anything. See legacy/README.md
+// before reusing it.
+
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@stackshift-ui/button";
 import { Heading } from "@stackshift-ui/heading";
 import { FaUndo } from "react-icons/fa";
 import { MdFormatColorFill, MdOutlineClose } from "react-icons/md";
-import { sanityClient } from 'lib/sanity.client';
+import { useDraftUpdates } from "lib/sanity.preview";
+import { fetchSiteData } from "lib/site-data";
 import { toast, ToastContainer } from "react-toast";
 import {
   AdvancedThemeSettings,
@@ -92,25 +96,7 @@ export function ThemeSettings({ preview, themeSettings }): React.JSX.Element {
 
   // get current theme settings
   const fetchThemeSettings = async () => {
-    const query = "*[_type=='themeSettings']";
-    const config = await sanityClient.fetch(`${query}{
-      ...,
-      themes[] {
-        ...,
-        colors {
-          light {
-            background,
-            primary,
-            secondary,
-          },
-          dark {
-            background,
-            primary,
-            secondary,
-          }
-        }
-      }
-    }`);
+    const config = await fetchSiteData<any[]>("themes", { preview });
 
     const saved = config?.find((theme) => !theme?._id?.startsWith("drafts."));
 
@@ -142,30 +128,36 @@ export function ThemeSettings({ preview, themeSettings }): React.JSX.Element {
       setIsInitialLoad(false);
       setIsReady(true);
     });
-
-    // listen to real-time updates to theme settings
-    const subscription = sanityClient.listen(`*[_type=='themeSettings'][0]`).subscribe((config) => {
-      if (config) {
-        const data = config?.result;
-
-        if (data?._id?.startsWith("drafts.")) { 
-          const draftConfig = data?.themes?.find(({ name }) => name === currentThemeName);
-
-          setCustomizedThemeConfig(draftConfig);
-          customizedThemeRef.current = draftConfig;
-        } else {
-          const savedConfig = data?.themes?.find(({ name, currentTheme }) => name === currentTheme);
-
-          setThemes(savedConfig?.themes);
-          setSavedThemeConfig(savedConfig);
-        }
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
   }, [preview, currentThemeName]);
+
+  // listen to real-time updates to theme settings
+  useDraftUpdates({
+    enabled: !!preview,
+    query: "*[_type == 'themeSettings']",
+    // Without a session, polling could overwrite colors while they are edited
+    poll: false,
+    onChange: async (documentId) => {
+      const config = await fetchSiteData<any[]>("themes", { preview });
+      const changed = config?.find((theme) => theme?._id === documentId);
+      const findTheme = (themeName) =>
+        changed?.themes?.find(({ name }) => name === themeName);
+
+      if (!documentId || !changed) return;
+
+      if (documentId.startsWith("drafts.")) {
+        const draftConfig = findTheme(currentThemeName);
+
+        setCustomizedThemeConfig(draftConfig);
+        customizedThemeRef.current = draftConfig;
+      } else {
+        setThemes(changed.themes);
+        setSavedThemeConfig({
+          ...findTheme(changed.currentTheme),
+          currentTheme: changed.currentTheme,
+        });
+      }
+    },
+  });
 
   const debouncedGenerateThemeConfig = useCallback(
     debounce(async (customizedThemeConfig) => {

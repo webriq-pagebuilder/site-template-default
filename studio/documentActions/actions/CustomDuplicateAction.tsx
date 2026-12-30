@@ -1,9 +1,10 @@
 import React from "react";
 import { CopyIcon } from "@sanity/icons";
 import { DuplicatePageSettings, DialogFooter } from "studio/components/actions";
-import { sanityClient } from "lib/sanity.client";
+import { useClient } from "sanity";
 
 export default function CustomDuplicateAction(props) {
+  const sanityClient = useClient({ apiVersion: "2021-10-21" });
   const documentId = !props?.draft ? props?.id : props?.draft?._id;
   const document = props?.drafts || props?.published;
 
