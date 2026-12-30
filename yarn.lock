@@ -4235,18 +4235,6 @@
     react-icons "^4.10.1"
     semver "^7.5.4"
 
-"@webriq-pagebuilder/sanity-plugin-input-component-gpt3@^6.2.0-rc.5":
-  version "6.2.0"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-input-component-gpt3/-/sanity-plugin-input-component-gpt3-6.2.0.tgz#6edf40921fecfff1b4f37a421cc423add761a605"
-  integrity sha512-xjZqOSsulILcDzgp8Alos9CY/ZoT9bM9vKQOFlSy5LsX0ZJShtQGmQpb5VekVeS2wGdnkWG8TG7DmdYIdcky0A==
-  dependencies:
-    "@sanity/icons" "^2.4.1"
-    "@sanity/incompatible-plugin" "^1.0.4"
-    "@sanity/ui" "^1.3.2"
-    date-fns "^2.30.0"
-    eventsource-parser "^1.0.0"
-    nanoid "^3.1.30"
-
 "@webriq-pagebuilder/sanity-plugin-input-component-gpt3@^6.2.1-rc.0":
   version "6.2.1-rc.0"
   resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-input-component-gpt3/-/sanity-plugin-input-component-gpt3-6.2.1-rc.0.tgz#9ee4a9c75e74348b7c8d7a8c05972bb0a2b25ace"
@@ -4267,15 +4255,6 @@
     "@sanity/incompatible-plugin" "^1.0.4"
     "@sanity/ui" "^1.8.2"
 
-"@webriq-pagebuilder/sanity-plugin-input-component-variants@^6.2.0-rc.5":
-  version "6.2.0"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-input-component-variants/-/sanity-plugin-input-component-variants-6.2.0.tgz#da07e8df898bee61512e72c41fd4a644b2c341ef"
-  integrity sha512-XfcDoWzPXISSeemgDHrTitbYdv9RmJgk7Uc9dizq4LtliLhjc8w4rTsjj7f51v0pyg9z9II/bYxEqOURacnHMQ==
-  dependencies:
-    "@sanity/icons" "^2.3.1"
-    "@sanity/incompatible-plugin" "^1.0.4"
-    "@sanity/ui" "^1.3.2"
-
 "@webriq-pagebuilder/sanity-plugin-input-component-variants@^6.2.1-rc.0":
   version "6.2.1-rc.0"
   resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-input-component-variants/-/sanity-plugin-input-component-variants-6.2.1-rc.0.tgz#829fa956d0c56a360d147586938cef9312d8eedc"
@@ -4294,15 +4273,6 @@
     "@sanity/ui" "^1.8.1"
     react-icons "^4.10.1"
 
-"@webriq-pagebuilder/sanity-plugin-schema-blog@^6.2.0-rc.5":
-  version "6.2.0"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-schema-blog/-/sanity-plugin-schema-blog-6.2.0.tgz#69bf31813a3faf7fe74de6c8a99b0362f20272cb"
-  integrity sha512-EVz+7uNqbrjpDZR2FnHOObpHV/9jKSDm8rzrdYkc18HrsmZaSGbkzdlfz4ly9qnxN4vcG3Ew6Nk50iAmLDlSew==
-  dependencies:
-    "@sanity/incompatible-plugin" "^1.0.4"
-    nanoid "^3.1.30"
-    react-icons "^4.2.0"
-
 "@webriq-pagebuilder/sanity-plugin-schema-blog@^6.2.1-rc.0":
   version "6.2.1-rc.0"
   resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-schema-blog/-/sanity-plugin-schema-blog-6.2.1-rc.0.tgz#f1d093a592333660cd272dae2e6fe62017c7db2e"
@@ -4312,35 +4282,35 @@
     nanoid "^3.1.30"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-schema-default@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-schema-default/-/sanity-plugin-schema-default-6.2.0-rc.5.tgz#cf49e0f83c495b431ade9b986a4d5dc78a6d5375"
-  integrity sha512-i9iceomL5+U4U/CKHcUadlGqiv2deAdRN5bu+H20O4rjvJ5VZxg6+EXlbOLmb/ciF09l6dn3xi0ThYxBMP+SuQ==
+"@webriq-pagebuilder/sanity-plugin-schema-default@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-schema-default/-/sanity-plugin-schema-default-6.2.1-rc.0.tgz#b07e2e539de226a316bea4209117347a929d996a"
+  integrity sha512-O4WUa05ogrmSdcX8nriamCvU7eMOkRlZf/gmHrID5DYvAEj7E3e2hhHBEXKUIXCcORVsPCnHeNJhqpm6EBQh/Q==
   dependencies:
     "@sanity/incompatible-plugin" "^1.0.4"
-    "@webriq-pagebuilder/sanity-plugin-input-component-gpt3" "^6.2.0-rc.5"
-    "@webriq-pagebuilder/sanity-plugin-input-component-variants" "^6.2.0-rc.5"
-    "@webriq-pagebuilder/sanity-plugin-webriq-payments" "^6.2.0-rc.5"
+    "@webriq-pagebuilder/sanity-plugin-input-component-gpt3" "^6.2.1-rc.0"
+    "@webriq-pagebuilder/sanity-plugin-input-component-variants" "^6.2.1-rc.0"
+    "@webriq-pagebuilder/sanity-plugin-webriq-payments" "^6.2.1-rc.0"
     nanoid "^3.1.30"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-blog@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-blog/-/sanity-plugin-webriq-blog-6.2.0-rc.5.tgz#4c0908ce5bf6321cfcee2df4a8c1d96ed5a70b8a"
-  integrity sha512-uNNHxo00HICWz/R6iauubBL9xczXT+YQLyT19jWLqg1HlliP3v/h1L1Bikr4ECnQuOoUAb8i57nayPcvCCvaOA==
+"@webriq-pagebuilder/sanity-plugin-webriq-blog@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-blog/-/sanity-plugin-webriq-blog-6.2.1-rc.0.tgz#589c641cc9820483174346eeeffb9818916c54f5"
+  integrity sha512-CTaeSC2hjnrvByzXBVvSwtMdFc2D5hffl5y65pVsOT12438Y1HdIvz2OPqsCn/vbPuzeiPymcPV+UiBivLs4iQ==
   dependencies:
     "@sanity/client" "^5.3.2"
     "@sanity/image-url" "^1.0.1"
     "@sanity/incompatible-plugin" "^1.0.4"
     "@sanity/ui" "^1.3.2"
-    "@webriq-pagebuilder/sanity-plugin-schema-blog" "^6.2.0-rc.5"
+    "@webriq-pagebuilder/sanity-plugin-schema-blog" "^6.2.1-rc.0"
     nanoid "^3.1.30"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-components@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-components/-/sanity-plugin-webriq-components-6.2.0-rc.5.tgz#62714aa1870226da16266686924497312933d443"
-  integrity sha512-J2z90hdA4ouqtRhD3GXw6r5xN9Vv1QRUbyGe4hj324Uf2wa5ixkCv0mk+kQlRcQIiyw1YsoLWqvvlVdkTxQttw==
+"@webriq-pagebuilder/sanity-plugin-webriq-components@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-components/-/sanity-plugin-webriq-components-6.2.1-rc.0.tgz#cb6e293e7cf5b75bd94c48f2051a2748f5b90ede"
+  integrity sha512-dLD9b8S7jcohM+EZxK+X5O1MB5S7n3UGs+3k582vB0ik2TM6qzx0cwzhvd8jNo2dObvY0dzzX4MmvuBIR1Z8Cw==
   dependencies:
     "@sanity/incompatible-plugin" "^1.0.4"
     "@sanity/ui" "1.8.2"
@@ -4352,10 +4322,10 @@
     nanoid "^3.1.30"
     react-icons "^4.8.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-forms@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-forms/-/sanity-plugin-webriq-forms-6.2.0-rc.5.tgz#32ef3495f3c9c586cc5f4eba52b6e34072b3d673"
-  integrity sha512-Y1+LPwe2GCiq2Spi1WspSXyMmAxEpqolZQffAg/1/iArZpcsinO+AZlzo3QPXZqO8CwTERWXKEgDRHAmJDCHdQ==
+"@webriq-pagebuilder/sanity-plugin-webriq-forms@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-forms/-/sanity-plugin-webriq-forms-6.2.1-rc.0.tgz#60018e7cf5e244eabe0287cb0a31614c7aa9c9e9"
+  integrity sha512-r+JWD4aqHafrv7MaWbH/BEizJu74cuTYd0Evrm9Is9hsQAnizDguwJlTnIKPkY8Zi2MssjH8UVEjWetv4r7sBQ==
   dependencies:
     "@sanity/icons" "^2.2.2"
     "@sanity/incompatible-plugin" "^1.0.4"
@@ -4363,10 +4333,10 @@
     date-fns "^2.21.3"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-payments@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-payments/-/sanity-plugin-webriq-payments-6.2.0-rc.5.tgz#2c0ebeac43e0e41581fe52ebc56a1344628ed364"
-  integrity sha512-QKVGrYjs6j4puTOlyHVCCu6sUPMIwR9j+GClVDQIevle9Xa4XTWmN53naWwEZ54uP7mg3zjG6V7fNOfOo+vncw==
+"@webriq-pagebuilder/sanity-plugin-webriq-payments@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-payments/-/sanity-plugin-webriq-payments-6.2.1-rc.0.tgz#879199463dd9703cd992eddd048bfcaa07a98cca"
+  integrity sha512-hoB+gr/9oAahPzLo74UAITJOUtmuhuZSEWH6achHXNc5gPqNrEsnaw8AZQFrvZOZ7MX+JZ/1FswvalHCwZX4xQ==
   dependencies:
     "@sanity/incompatible-plugin" "^1.0.4"
     "@sanity/ui" "^1.3.2"
@@ -4374,10 +4344,10 @@
     nanoid "^3.1.30"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing@^6.2.0-rc.5":
-  version "6.2.0-rc.5"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing/-/sanity-plugin-webriq-scheduled-publishing-6.2.0-rc.5.tgz#7075414ccaed4573442492fc8312fe0ff2b1e578"
-  integrity sha512-u0USvQYHBzv/csFXcNwTXJcz5TkwxaMhkV8XbQ2AalidhHznG7l7gRtJ0YfeUKBtQIonsRGZTgEUuf+rKiJHbQ==
+"@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing@^6.2.1-rc.0":
+  version "6.2.1-rc.0"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing/-/sanity-plugin-webriq-scheduled-publishing-6.2.1-rc.0.tgz#5df80c2f3346b1a40064118309594b673e757915"
+  integrity sha512-gvBpFnqm5MhrNC9bX4qzzGiM9AgJ/AuJ3k8JGYN0ctm9MPDDOs8qPH7zaJ40PfjrsvuVTXwHIJY16qT+SFuB+Q==
   dependencies:
     "@sanity/incompatible-plugin" "^1.0.4"
     "@vvo/tzdb" "^6.108.0"
