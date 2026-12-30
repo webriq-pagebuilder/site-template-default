@@ -4344,10 +4344,10 @@
     nanoid "^3.1.30"
     react-icons "^4.2.0"
 
-"@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing@^6.2.1-rc.0":
-  version "6.2.1-rc.0"
-  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing/-/sanity-plugin-webriq-scheduled-publishing-6.2.1-rc.0.tgz#5df80c2f3346b1a40064118309594b673e757915"
-  integrity sha512-gvBpFnqm5MhrNC9bX4qzzGiM9AgJ/AuJ3k8JGYN0ctm9MPDDOs8qPH7zaJ40PfjrsvuVTXwHIJY16qT+SFuB+Q==
+"@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing@^6.2.1-rc.1":
+  version "6.2.1-rc.1"
+  resolved "https://registry.yarnpkg.com/@webriq-pagebuilder/sanity-plugin-webriq-scheduled-publishing/-/sanity-plugin-webriq-scheduled-publishing-6.2.1-rc.1.tgz#3438cde7ed719ae27c1d029f1367b460d4b05894"
+  integrity sha512-GpF4bY+IFPGb7SMbTBY8MR564A81p8+XXcrnWngBP2MbLL1cHvYY238WZ5H+KjwPvaqVGnNzy6on/DhTUQ7xBA==
   dependencies:
     "@sanity/incompatible-plugin" "^1.0.4"
     "@vvo/tzdb" "^6.108.0"
