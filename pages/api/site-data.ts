@@ -38,6 +38,9 @@ export default async function handler(
   try {
     const data = await client.fetch(queries[type], { id: String(id) });
 
+    // Netlify's adapter ignores unknown query parameters when it caches, so
+    // without this one type of data could be returned for another
+    res.setHeader("Netlify-Vary", "query");
     res.setHeader(
       "Cache-Control",
       preview || req.query.preview
