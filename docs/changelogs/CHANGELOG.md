@@ -2,6 +2,42 @@
 
 All notable changes to the WebriQ PageBuilder site template are documented here.
 
+## [v6.5.0] - 2026-12-30
+
+### ✨ What's New
+
+- **Server-side draft preview** — drafts now load on the server, and the page refreshes itself after an edit. A change can take a moment to appear
+- **`/api/site-data` endpoint** — the browser gets the theme, cookie settings and social account from three fixed, cached queries instead of querying Sanity directly. Published theme changes appear after a page reload
+
+### 🛠️ Improvements
+
+- **Server-only Sanity API tokens** — the site reads its token from `SANITY_API_READ_TOKEN`, and scripts write with `SANITY_API_WRITE_TOKEN`. Never give an API token a `NEXT_PUBLIC_` name
+- **Studio uses the editor's own access** — scheduling, inline editing and duplicating depend on what the signed-in editor is allowed to do in Sanity
+- **StackShift packages updated to 6.2.1** — removing a completed or failed item from the Schedules tab no longer cancels the document's upcoming schedule, and **Schedule Publish** is disabled when there is nothing to publish
+
+### 🧹 Retired
+
+- **E-commerce** — the cart, wishlist, search, product and collection pages, `/api/ecwid/*`, the store sections and navigation variant E
+- **Theme settings editor** — `/theme-page` is gone. Saved colors and fonts still load
+- **Storybook settings** — the `STORYBOOK_*` variables are no longer read
+- The code is kept for reference. See `legacy/README.md`
+
+### ⚠️ Updating an existing site
+
+- Rename the variables in the hosting project before deploying, then redeploy. Without `SANITY_API_READ_TOKEN`, draft preview returns an error
+
+  | Old name | New name |
+  | --- | --- |
+  | `NEXT_PUBLIC_SANITY_API_READ_TOKEN` | `SANITY_API_READ_TOKEN` |
+  | `NEXT_PUBLIC_SANITY_API_WRITE_TOKEN` | `SANITY_API_WRITE_TOKEN` |
+
+- Create new tokens for the new names, and delete the old ones from Sanity once nothing uses them
+- Check that the site doesn't use a store section or navigation variant E first. They no longer render
+
+### 🧩 Full Change log
+
+- Keep Sanity API tokens on the server by @mamfi-0221 in #334
+
 ## [v6.4.0] - 2026-08-12
 
 ### ✨ What's New
